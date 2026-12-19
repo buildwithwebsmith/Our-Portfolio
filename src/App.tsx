@@ -23,63 +23,41 @@ const projects = [
     name: "Luxmi Brick Field",
     tag: "MANUFACTURING • INDUSTRIAL",
     desc: "Complete business website for a brick manufacturing company. Showcases products, builds trust, and drives enquiries 24/7.",
-    image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "link",
-      label: "Visit Live Site",
-      url: "https://www.luxmibricks.in/"
-    }
+    image: "/projects/luxmi.jpg",
+    url: "https://www.luxmibricks.in/"
   },
   {
     name: "Stree Sarees",
     tag: "FASHION & RETAIL • CATALOGUE",
     desc: "Premium e-commerce style website for an Indian saree brand. Collections, showcases, and customer engagement built in.",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "link",
-      label: "Visit Live Site",
-      url: "https://stree-sarees-com.vercel.app/home"
-    }
+    image: "/projects/stree.jpg",
+    url: "https://stree-sarees-com.vercel.app/home"
   },
   {
     name: "Aroma Cafe & Bistro",
     tag: "LIFESTYLE • DIGITAL IDENTITY",
     desc: "Warm cafe website with full menu, gallery, Zomato reviews, and WhatsApp reservations. Walk-ins up 40% in first month.",
-    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "disabled",
-      label: "Private Client"
-    }
+    image: "/projects/aroma.jpg",
+    url: "https://aroma-cafe-chi.vercel.app/"
+  },
+  {
+    name: "Riya's Beauty Studio",
+    tag: "BEAUTY & WELLNESS • ONLINE BOOKING",
+    desc: "Elegant salon website with service menu, pricing, before/after gallery, and online appointment CTA. 3x more DMs after launch.",
+    image: "/projects/riya.jpg",
+    url: "https://riya-beauty-salon-two.vercel.app/"
   },
   {
     name: "Dr. Mehta's Dental Clinic",
     tag: "HEALTHCARE • PATIENT PORTAL",
     desc: "Professional clinic site with services, doctor profile, patient testimonials, and WhatsApp appointment booking.",
     image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "disabled",
-      label: "Private Client"
-    }
-  },
-  {
-    name: "Riya's Beauty Studio",
-    tag: "BEAUTY & WELLNESS • ONLINE BOOKING",
-    desc: "Elegant salon website with service menu, pricing, before/after gallery, and online appointment CTA. 3x more DMs after launch.",
-    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "disabled",
-      label: "Private Client"
-    }
   },
   {
     name: "Horizon Gym & Fitness",
     tag: "HEALTH & FITNESS • MEMBERSHIP",
     desc: "High-energy fitness site with membership plans, trainer profiles, class schedule, and trial booking form.",
     image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
-    action: {
-      type: "disabled",
-      label: "Private Client"
-    }
   }
 ];
 
@@ -542,96 +520,57 @@ export default function App() {
             </h2>
           </div>
 
-          {/* Projects Layout Grid: alternating 2-column and full-width, full-bleed images with dark overlays */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10" id="project-grid">
-            {projects.map((project, idx) => {
-              const isFullWidth = idx % 3 === 2;
-              return (
-                <div 
-                  key={idx} 
-                  className={`group relative rounded-[24px] md:rounded-[32px] overflow-hidden flex flex-col justify-end h-[410px] md:h-[490px] reveal hover:shadow-2xl transition-all duration-500 border border-nearblack/5 bg-[#171412] ${
-                    isFullWidth ? 'col-span-1 md:col-span-2' : 'col-span-1'
-                  }`}
-                  style={{ transitionDelay: `${idx * 0.05}s` }}
-                >
-                  {/* Laptop / Browser Bezel Mockup Frame */}
-                  <div className="absolute inset-x-3 top-3 bottom-0 md:inset-x-5 md:top-5 md:bottom-0 rounded-t-xl bg-[#1F1B18] border-t-8 border-x-8 border-[#12100F] z-0 overflow-hidden shadow-2xl flex flex-col pt-5 group-hover:border-copper/40 transition-colors duration-500">
-                    {/* Simulated 3-dot browser control bar */}
-                    <div className="absolute top-0 left-0 w-full h-5 bg-[#0F0D0C] flex items-center px-3 gap-1.5 border-b border-[#24201E]/40">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#FF5F56]" />
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#FFBD2E]" />
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#27C93F]" />
-                      <div className="mx-auto w-32 md:w-48 h-3 bg-charcoal/50 rounded text-[7px] text-white/30 flex items-center justify-center font-mono select-none overflow-hidden truncate">
-                        {project.action.type === "link" ? project.action.url.replace("https://", "") : "websmith.in/secure-NDA-client"}
-                      </div>
-                    </div>
-                    {/* Mockup screen containing the image */}
-                    <div className="relative w-full h-full overflow-hidden bg-[#1F1B18]/50">
-                      <img 
-                        src={project.image} 
-                        alt={project.name} 
-                        className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[700ms] ease-out group-hover:scale-105 ${
-                          project.action.type === "disabled" ? "blur-md opacity-45 scale-[1.03]" : ""
-                        }`}
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Corner ribbon for NDA Private Clients */}
-                  {project.action.type === "disabled" && (
-                    <div className="absolute top-5 right-5 md:top-7 md:right-7 bg-copper text-parchment text-[9px] font-sans font-extrabold tracking-widest uppercase px-2.5 py-1 rounded-md z-20 shadow-md flex items-center gap-1 border border-copper/20">
-                      <span className="w-1.5 h-1.5 rounded-full bg-parchment animate-pulse" />
-                      NDA — Private Client
-                    </div>
-                  )}
-                  
-                  {/* Smooth Cinema Gradient Overlay for Excellent Legibility */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent z-10 transition-opacity duration-500 group-hover:via-black/50" />
-
-                  {/* Copper-tinted overlay fading in at 10% opacity on card hover */}
-                  <div className="absolute inset-0 bg-copper/0 group-hover:bg-copper/5 transition-colors duration-500 z-10 pointer-events-none" />
-
-                  {/* Overlaid Info Block - Bottom Left Aligned */}
-                  <div className="relative z-20 p-8 md:p-12 flex flex-col justify-end h-full text-left">
-                    {/* Gold Category Eyebrow Tag */}
-                    <span className="font-sans text-[10px] md:text-[11px] font-bold tracking-[0.2em] text-[#E5A93B] uppercase mb-2 block">
-                      {project.tag}
+            {projects.map(project => (
+              <article
+                key={project.name}
+                className="relative flex flex-col overflow-hidden rounded-3xl bg-charcoal text-white reveal hover:shadow-xl transition-shadow"
+              >
+                <div className="mx-3 mt-3 md:mx-5 md:mt-5 rounded-t-xl overflow-hidden bg-black/40">
+                  <div className="flex items-center gap-1.5 px-3 py-2">
+                    <span className="size-2 rounded-full bg-[#FF5F56]" />
+                    <span className="size-2 rounded-full bg-[#FFBD2E]" />
+                    <span className="size-2 rounded-full bg-[#27C93F]" />
+                    <span className="mx-auto truncate rounded bg-white/5 px-4 py-0.5 font-mono text-[10px] text-white/70">
+                      {project.url ? new URL(project.url).hostname : "Private Client"}
                     </span>
-                    
-                    {/* Title shifts color to copper */}
-                    <h3 className="font-serif text-2xl md:text-3.5xl font-extrabold text-white mb-2.5 leading-tight group-hover:text-copper transition-colors duration-300">
-                      {project.name}
-                    </h3>
-                    
-                    {/* Description */}
-                    <p className="font-sans text-[13px] md:text-[14px] text-white/80 max-w-xl mb-6 leading-relaxed font-normal">
-                      {project.desc}
-                    </p>
-                    
-                    {/* Link Action with arrow nudging right */}
-                    <div>
-                      {project.action.type === "link" ? (
-                        <a 
-                          href={project.action.url} 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="inline-flex items-center gap-1.5 font-sans font-bold text-xs uppercase text-white tracking-widest border-b-2 border-burgundy pb-0.5 hover:text-white/90 transition-colors"
-                        >
-                          Visit Live Site 
-                          <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 font-sans font-bold text-xs uppercase text-copper tracking-widest">
-                          <span className="w-2 h-2 rounded-full bg-copper animate-pulse"></span>
-                          NDA • Private Client
-                        </span>
-                      )}
-                    </div>
+                  </div>
+                  <div className="aspect-[72/43] overflow-hidden">
+                    <img
+                      src={project.image}
+                      alt={project.url ? `${project.name} homepage banner` : ""}
+                      loading="lazy"
+                      className={`w-full h-full object-cover ${project.url ? "" : "blur-md opacity-45"}`}
+                      referrerPolicy="no-referrer"
+                    />
                   </div>
                 </div>
-              );
-            })}
+                <div className="flex flex-col items-start flex-1 p-6 md:p-8">
+                  <span className="text-[10px] font-bold tracking-[0.2em] text-[#E5A93B] mb-2">
+                    {project.tag}
+                  </span>
+                  <h3 className="font-serif text-2xl md:text-3xl font-extrabold mb-2.5">
+                    {project.name}
+                  </h3>
+                  <p className="text-sm text-white/80 mb-6 leading-relaxed">{project.desc}</p>
+                  {project.url ? (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${project.name} live site`}
+                      className="mt-auto inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-widest border-b-2 border-copper pb-1 hover:text-[#E5A93B] after:absolute after:inset-0"
+                    >
+                      Visit Live Site <ArrowUpRight className="size-4" />
+                    </a>
+                  ) : (
+                    <span className="mt-auto text-xs font-bold uppercase tracking-widest text-[#E5A93B]">
+                      NDA • Private Client
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
 
         </div>
