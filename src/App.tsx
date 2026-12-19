@@ -27,7 +27,7 @@ const projects = [
     action: {
       type: "link",
       label: "Visit Live Site",
-      url: "https://luxmi-bricks.vercel.app/"
+      url: "https://www.luxmibricks.in/"
     }
   },
   {
@@ -166,7 +166,11 @@ type ContactFormData = {
 };
 
 const CONTACT_EMAIL = 'buildwithwebsmith@gmail.com';
-const WHATSAPP_PHONE = '918007006961';
+const WHATSAPP_PHONE = '917066966763';
+const CONTACT_PHONES = [WHATSAPP_PHONE, '918007006961'];
+const formatPhone = (phone: string) =>
+  `+${phone.slice(0, 2)} ${phone.slice(2, 7)} ${phone.slice(7)}`;
+
 const INITIAL_FORM_DATA: ContactFormData = {
   name: '',
   email: '',
@@ -984,7 +988,7 @@ export default function App() {
                 {/* Active status indicator dot */}
                 <div className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-parchment animate-pulse" />
               </div>
-              <h4 className="font-sans font-bold text-sm text-nearblack mb-0.5">Siddharth Mehta</h4>
+              <h4 className="font-sans font-bold text-sm text-nearblack mb-0.5">Shubham Mahapure</h4>
               <p className="font-sans text-[11px] font-extrabold tracking-widest text-copper uppercase mb-5">Founder, Websmith</p>
               
               <div className="relative">
@@ -1017,37 +1021,47 @@ export default function App() {
             </p>
           </div>
 
-          {/* Three Info Cards in a Row (1px borders, white backgrounds) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12" id="contact-info-cards">
-            {/* Card 1 */}
+          {/* Contact options and availability */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_1.2fr] gap-5 mb-12" id="contact-info-cards">
+            <div className="bg-white p-4 rounded-xl border border-nearblack/10 flex flex-col items-center justify-center reveal">
+              <span className="font-serif text-base text-copper font-bold block mb-1">Phone</span>
+              {CONTACT_PHONES.map(phone => (
+                <a
+                  key={phone}
+                  href={`tel:+${phone}`}
+                  className="py-1 font-sans text-sm font-semibold text-nearblack hover:text-copper transition-colors"
+                >
+                  {formatPhone(phone)}
+                </a>
+              ))}
+            </div>
+
             <a 
               href={buildWhatsAppUrl()} 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center hover:-translate-y-0.5 hover:border-copper/40 transition-all duration-200 no-underline text-nearblack reveal group"
+              className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center justify-center hover:-translate-y-0.5 hover:border-copper/40 transition-all duration-200 no-underline text-nearblack reveal group"
             >
               <span className="font-serif text-base text-copper font-bold block mb-1">WhatsApp</span>
-              <span className="font-sans text-sm font-semibold text-nearblack group-hover:text-copper transition-colors">+91 80070 06961</span>
+              <span className="font-sans text-sm font-semibold text-nearblack group-hover:text-copper transition-colors">{formatPhone(WHATSAPP_PHONE)}</span>
             </a>
 
-            {/* Card 2 */}
             <a 
               href={`mailto:${CONTACT_EMAIL}`} 
-              className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center hover:-translate-y-0.5 hover:border-copper/40 transition-all duration-200 no-underline text-nearblack reveal group"
+              className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center justify-center hover:-translate-y-0.5 hover:border-copper/40 transition-all duration-200 no-underline text-nearblack reveal group"
             >
               <span className="font-serif text-base text-copper font-bold block mb-1">Email</span>
               <span className="font-sans text-sm font-semibold text-nearblack group-hover:text-copper transition-colors">{CONTACT_EMAIL}</span>
             </a>
 
-            {/* Card 3 */}
             <div className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center justify-center select-none reveal text-center">
               <span className="font-serif text-base text-copper font-bold block mb-1">Status</span>
               <span className="font-sans text-xs font-semibold text-nearblack flex items-center justify-center gap-1.5">
-                <span className="relative flex h-2.5 w-2.5">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
-                Currently accepting <strong className="text-copper">2 new projects</strong> this month
+                <span>Currently accepting <strong className="text-copper">2 new projects</strong> this month</span>
               </span>
             </div>
           </div>

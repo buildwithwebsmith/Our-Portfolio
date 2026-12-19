@@ -24,7 +24,7 @@ const SMTP_PASS = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || '';
 const CONTACT_EMAIL = process.env.LEAD_TO_EMAIL || DEFAULT_SMTP_USER;
 const LEAD_FROM_EMAIL =
   process.env.LEAD_FROM_EMAIL || `Websmith Leads <${DEFAULT_SMTP_USER}>`;
-const WHATSAPP_PHONE = process.env.WHATSAPP_PHONE || '918007006961';
+const WHATSAPP_PHONE = process.env.WHATSAPP_PHONE || '917066966763';
 const CONTACT_FALLBACK_MODE = process.env.CONTACT_FALLBACK_MODE || '';
 
 app.use(express.json());
