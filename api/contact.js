@@ -64,8 +64,14 @@ function buildEmail(lead) {
 // Vercel invokes this function directly. Express uses the same handler locally.
 export default async function contact(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  const config = getMailConfig();
+  const preview = !config.pass && !process.env.VERCEL && process.env.NODE_ENV !== 'production'
+    && process.env.CONTACT_FALLBACK_MODE === 'ethereal';
+  if (req.method === 'GET') {
+    return res.status(200).json({ delivery: config.pass || preview ? 'form' : 'email-draft' });
+  }
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ ok: false, error: 'Use POST to submit an enquiry.' });
   }
   if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
@@ -77,9 +83,6 @@ export default async function contact(req, res) {
     return res.status(400).json({ ok: false, error: 'Check your name, email, phone, city and message length.' });
   }
 
-  const config = getMailConfig();
-  const preview = !config.pass && !process.env.VERCEL && process.env.NODE_ENV !== 'production'
-    && process.env.CONTACT_FALLBACK_MODE === 'ethereal';
   if (!config.pass && !preview) {
     console.error('Contact delivery requires GMAIL_APP_PASSWORD or SMTP_PASS.');
     return res.status(503).json({ ok: false, error: DELIVERY_ERROR });

@@ -160,7 +160,7 @@ const INITIAL_FORM_DATA: ContactFormData = {
   message: '',
 };
 
-const buildLeadSummary = (formData: ContactFormData) =>
+const buildLeadSummary = (formData: ContactFormData, separator = ' ') =>
   [
     `Hi Websmith, I'm ${formData.name || 'interested'} from ${formData.city || 'N/A'}.`,
     `Business: ${formData.businessName || 'N/A'}.`,
@@ -168,7 +168,10 @@ const buildLeadSummary = (formData: ContactFormData) =>
     `Phone: ${formData.phone || 'N/A'}.`,
     `Email: ${formData.email || 'N/A'}.`,
     `Message: ${formData.message || 'I would like to build a website.'}`,
-  ].join(' ');
+  ].join(separator);
+
+const buildEmailUrl = (formData: ContactFormData) =>
+  `mailto:${CONTACT_EMAIL}?subject=Website%20enquiry&body=${encodeURIComponent(buildLeadSummary(formData, '\r\n'))}`;
 
 const buildWhatsAppUrl = (formData?: ContactFormData) => {
   const baseUrl = `https://wa.me/${WHATSAPP_PHONE}`;
@@ -194,12 +197,23 @@ export default function App() {
   // Contact Form State
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const [emailDraftOnly, setEmailDraftOnly] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSuccessMessage, setFormSuccessMessage] = useState('');
   const [formDebugPreviewUrl, setFormDebugPreviewUrl] = useState('');
   const [formStep, setFormStep] = useState(1); // Multi-step contact form
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_DATA);
   const currentYear = new Date().getFullYear();
+
+  useEffect(() => {
+    if (formStep !== 2) return;
+    const controller = new AbortController();
+    fetch('/api/contact', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => setEmailDraftOnly(data?.delivery === 'email-draft'))
+      .catch(() => { /* A failed availability check should still allow a normal submission. */ });
+    return () => controller.abort();
+  }, [formStep]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -276,6 +290,10 @@ export default function App() {
     }
 
     setFormError('');
+    if (emailDraftOnly) {
+      window.location.href = buildEmailUrl(formData);
+      return;
+    }
     setFormSuccessMessage('');
     setFormDebugPreviewUrl('');
     setFormSubmitting(true);
@@ -292,6 +310,7 @@ export default function App() {
       const payload = await response.json().catch(() => null);
 
       if (!response.ok || payload?.ok !== true) {
+        if (response.status === 503) setEmailDraftOnly(true);
         setFormError(response.status === 400 && payload?.error
           ? payload.error
           : 'We couldn’t confirm delivery. Please try again or email us directly.');
@@ -1081,7 +1100,7 @@ export default function App() {
                       {formError}
                       {formStep === 2 && (
                         <a
-                          href={`mailto:${CONTACT_EMAIL}?subject=Website%20enquiry&body=${encodeURIComponent(buildLeadSummary(formData))}`}
+                          href={buildEmailUrl(formData)}
                           className="mt-1 block break-all font-bold underline"
                         >
                           {CONTACT_EMAIL}
@@ -1235,8 +1254,14 @@ export default function App() {
                         className="w-full font-sans font-bold text-xs tracking-wider uppercase h-12 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm active:translate-y-0.5 cursor-pointer"
                         id="form-submit-btn"
                       >
-                        {formSubmitting ? 'Sending...' : 'Send My Details ->'}
+                        {formSubmitting ? 'Sending...' : emailDraftOnly ? 'Open Email Draft' : 'Send My Details ->'}
                       </button>
+                      {emailDraftOnly && (
+                        <p role="status" className="mt-3 text-center text-xs leading-relaxed text-warmgray">
+                          Review your details in your email app and press Send to email{' '}
+                          <strong className="break-all">{CONTACT_EMAIL}</strong>.
+                        </p>
+                      )}
                       
                       {/* Urgency guarantee reassurance line */}
                       <p className="text-center font-sans text-[11px] text-warmgray/80 mt-3.5">

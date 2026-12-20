@@ -21,7 +21,7 @@ async function submit(body, method = 'POST') {
 
 test('rejects invalid submissions before starting mail delivery', async (t) => {
   const create = t.mock.method(nodemailer, 'createTransport', () => assert.fail());
-  assert.equal((await submit(lead, 'GET')).status, 405);
+  assert.equal((await submit(lead, 'PUT')).status, 405);
   for (const body of [{}, { ...lead, city: ' ' }, { ...lead, email: 'bad' },
     { ...lead, email: 'a@example.com,b@example.com' }, { ...lead, name: 'a\nb' },
     { ...lead, message: { path: 'file' } }]) {
@@ -36,6 +36,7 @@ test('production never reports success without mail credentials', async (t) => {
   process.env.GMAIL_APP_PASSWORD = '';
   process.env.SMTP_PASS = '';
   const preview = t.mock.method(nodemailer, 'createTestAccount', () => assert.fail());
+  assert.deepEqual(await submit(null, 'GET'), { status: 200, delivery: 'email-draft' });
   const result = await submit(lead);
   assert.equal(result.status, 503);
   assert.equal(result.ok, false);
@@ -48,6 +49,7 @@ test('only confirms accepted mail and sends all fields to the fixed inbox', asyn
   process.env.LEAD_TO_EMAIL = 'wrong@example.com';
   const sendMail = t.mock.fn(async () => ({ accepted: [inbox] }));
   t.mock.method(nodemailer, 'createTransport', () => ({ sendMail }));
+  assert.deepEqual(await submit(null, 'GET'), { status: 200, delivery: 'form' });
   sendMail.mock.mockImplementationOnce(async () => { throw new Error('private SMTP details'); });
   sendMail.mock.mockImplementationOnce(async () => ({ accepted: [] }), 1);
   for (let i = 0; i < 2; i++) {
