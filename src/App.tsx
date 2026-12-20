@@ -259,6 +259,7 @@ export default function App() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formSubmitting) return;
     if (formStep === 1) {
       if (!formData.name.trim() || !formData.phone.trim()) {
         setFormError('Please fill in your Name and Phone Number to continue.');
@@ -290,8 +291,11 @@ export default function App() {
 
       const payload = await response.json().catch(() => null);
 
-      if (!response.ok || !payload?.ok) {
-        throw new Error(payload?.error || 'We could not deliver your enquiry yet. Please try again in a moment.');
+      if (!response.ok || payload?.ok !== true) {
+        setFormError(response.status === 400 && payload?.error
+          ? payload.error
+          : 'We couldn’t confirm delivery. Please try again or email us directly.');
+        return;
       }
 
       setFormSubmitted(true);
@@ -299,9 +303,8 @@ export default function App() {
         payload.message || `Your project brief has been sent to ${CONTACT_EMAIL}.`
       );
       setFormDebugPreviewUrl(payload.previewUrl || '');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'We could not deliver your enquiry yet. Please try again in a moment.';
-      setFormError(message);
+    } catch {
+      setFormError('We couldn’t confirm delivery. Please try again or email us directly.');
     } finally {
       setFormSubmitting(false);
     }
@@ -1026,7 +1029,7 @@ export default function App() {
             </div>
 
             {formSubmitted ? (
-              <div className="py-8 text-center" id="form-success-state">
+              <div className="py-8 text-center" id="form-success-state" role="status">
                 <div className="w-16 h-16 bg-copper/10 text-copper rounded-full flex items-center justify-center mx-auto mb-5">
                   <Check className="w-8 h-8" />
                 </div>
@@ -1072,9 +1075,19 @@ export default function App() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 
                 {formError && (
-                  <div className="p-4 bg-rose-50 text-rose-800 rounded-xl flex items-start gap-2.5 text-xs font-medium" id="form-error-display">
+                  <div className="p-4 bg-rose-50 text-rose-800 rounded-xl flex items-start gap-2.5 text-xs font-medium" id="form-error-display" role="alert">
                     <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
-                    <span>{formError}</span>
+                    <div className="min-w-0">
+                      {formError}
+                      {formStep === 2 && (
+                        <a
+                          href={`mailto:${CONTACT_EMAIL}?subject=Website%20enquiry&body=${encodeURIComponent(buildLeadSummary(formData))}`}
+                          className="mt-1 block break-all font-bold underline"
+                        >
+                          {CONTACT_EMAIL}
+                        </a>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -1098,6 +1111,7 @@ export default function App() {
                         <input 
                           type="text" 
                           name="name" 
+                          maxLength={120}
                           value={formData.name}
                           onChange={handleInputChange}
                           placeholder="e.g. Ramesh Patel" 
@@ -1112,6 +1126,7 @@ export default function App() {
                         <input 
                           type="tel" 
                           name="phone" 
+                          maxLength={40}
                           value={formData.phone}
                           onChange={handleInputChange}
                           placeholder="e.g. +91 98765 43210" 
@@ -1142,6 +1157,7 @@ export default function App() {
                         <input 
                           type="text" 
                           name="businessName" 
+                          maxLength={200}
                           value={formData.businessName}
                           onChange={handleInputChange}
                           placeholder="e.g. Luxmi Brick Field" 
@@ -1155,6 +1171,9 @@ export default function App() {
                         <input 
                           type="email" 
                           name="email" 
+                          maxLength={254}
+                          pattern=".+@.+\..+"
+                          title="Enter a complete email address, like name@example.com"
                           value={formData.email}
                           onChange={handleInputChange}
                           placeholder="e.g. ramesh@luxmibricks.com" 
@@ -1169,6 +1188,7 @@ export default function App() {
                         <input 
                           type="text" 
                           name="city" 
+                          maxLength={120}
                           value={formData.city}
                           onChange={handleInputChange}
                           placeholder="e.g. Pune" 
@@ -1199,6 +1219,7 @@ export default function App() {
                       <label className="block font-sans text-xs font-bold text-nearblack mb-1.5">Tell us about your business</label>
                       <textarea 
                         name="message"
+                        maxLength={5000}
                         value={formData.message}
                         onChange={handleInputChange}
                         rows={3} 
@@ -1226,7 +1247,8 @@ export default function App() {
                     <div className="text-center pt-2">
                       <button 
                         type="button" 
-                        onClick={() => setFormStep(1)} 
+                        disabled={formSubmitting}
+                        onClick={() => { setFormError(''); setFormStep(1); }}
                         className="font-sans text-[11px] font-bold text-copper hover:underline uppercase tracking-wider cursor-pointer"
                       >
                         &larr; Back to Step 1
