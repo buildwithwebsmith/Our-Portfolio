@@ -36,7 +36,7 @@ test('production never reports success without mail credentials', async (t) => {
   process.env.GMAIL_APP_PASSWORD = '';
   process.env.SMTP_PASS = '';
   const preview = t.mock.method(nodemailer, 'createTestAccount', () => assert.fail());
-  assert.deepEqual(await submit(null, 'GET'), { status: 200, delivery: 'email-draft' });
+  assert.deepEqual(await submit(null, 'GET'), { status: 200, configured: false });
   const result = await submit(lead);
   assert.equal(result.status, 503);
   assert.equal(result.ok, false);
@@ -45,11 +45,12 @@ test('production never reports success without mail credentials', async (t) => {
 
 test('only confirms accepted mail and sends all fields to the fixed inbox', async (t) => {
   process.env.GMAIL_APP_PASSWORD = 'fake test only';
-  process.env.SMTP_HOST = 'smtp.gmail.com';
+  process.env.SMTP_HOST = 'other.example.com';
+  process.env.SMTP_USER = 'other@example.com';
   process.env.LEAD_TO_EMAIL = 'wrong@example.com';
   const sendMail = t.mock.fn(async () => ({ accepted: [inbox] }));
-  t.mock.method(nodemailer, 'createTransport', () => ({ sendMail }));
-  assert.deepEqual(await submit(null, 'GET'), { status: 200, delivery: 'form' });
+  const transport = t.mock.method(nodemailer, 'createTransport', () => ({ sendMail }));
+  assert.deepEqual(await submit(null, 'GET'), { status: 200, configured: true });
   sendMail.mock.mockImplementationOnce(async () => { throw new Error('private SMTP details'); });
   sendMail.mock.mockImplementationOnce(async () => ({ accepted: [] }), 1);
   for (let i = 0; i < 2; i++) {
@@ -61,7 +62,13 @@ test('only confirms accepted mail and sends all fields to the fixed inbox', asyn
   const result = await submit({ ...lead, to: 'wrong@example.com', bcc: 'wrong@example.com' });
   assert.equal(result.status, 200);
   assert.equal(result.ok, true);
+  const [settings] = transport.mock.calls[2].arguments;
+  assert.equal(settings.host, 'smtp.gmail.com');
+  assert.equal(settings.port, 465);
+  assert.equal(settings.secure, true);
+  assert.deepEqual(settings.auth, { user: inbox, pass: 'faketestonly' });
   const [email] = sendMail.mock.calls[2].arguments;
+  assert.equal(email.from, `Websmith Leads <${inbox}>`);
   assert.equal(email.to, inbox);
   assert.equal(email.bcc, undefined);
   assert.equal(email.replyTo.address, lead.email);

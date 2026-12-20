@@ -1,11 +1,24 @@
 import nodemailer from 'nodemailer';
 
 const RECIPIENT = 'buildwithwebsmith@gmail.com';
-const DELIVERY_ERROR = 'We couldn’t confirm delivery. Please try again or email us directly.';
+const DELIVERY_ERROR = 'We couldn’t confirm delivery. Please try again.';
 
 export function getMailConfig() {
+  // A Gmail app password belongs only to the Websmith Gmail account.
+  const appPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
+  if (appPassword) {
+    return {
+      host: 'smtp.gmail.com',
+      port: 465,
+      user: RECIPIENT,
+      pass: appPassword,
+      from: `Websmith Leads <${RECIPIENT}>`,
+      recipient: RECIPIENT,
+    };
+  }
+
   const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-  const pass = process.env.GMAIL_APP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim() || '';
+  const pass = process.env.SMTP_PASS?.trim() || '';
   const user = process.env.SMTP_USER?.trim() || RECIPIENT;
   return {
     host,
@@ -68,7 +81,7 @@ export default async function contact(req, res) {
   const preview = !config.pass && !process.env.VERCEL && process.env.NODE_ENV !== 'production'
     && process.env.CONTACT_FALLBACK_MODE === 'ethereal';
   if (req.method === 'GET') {
-    return res.status(200).json({ delivery: config.pass || preview ? 'form' : 'email-draft' });
+    return res.status(200).json({ configured: Boolean(config.pass || preview) });
   }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');

@@ -25,6 +25,6 @@ The Vite dev server proxies `/api/contact` to Express. Vercel runs the same hand
 
 For automatic email delivery, create a [Google app password](https://myaccount.google.com/apppasswords) for that account and save it in [Vercel's Production environment variables](https://vercel.com/web-smith-projects/our-portfolio/settings/environment-variables) as `GMAIL_APP_PASSWORD`. Redeploy after changing the variable. Keep it server-side and out of Git. For local development, use `.env.local`.
 
-Without mail credentials, the form prepares a draft that visitors send from their own email app. `GET /api/contact` reports the current mode. A `form` response means credentials are present. Submit a test and check the inbox to verify delivery.
+The form shows a thank-you dialog after the mail server accepts the enquiry. Failed attempts keep the visitor's details available for a retry. `GET /api/contact` reports whether a sender is configured. Submit a test and check the inbox to verify delivery.
 
 Run `node --test test/contact.test.js` to check validation and delivery handling without sending mail.

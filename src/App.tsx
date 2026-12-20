@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Logo } from './components/Logo';
 import { 
   ArrowUpRight, 
@@ -160,27 +160,7 @@ const INITIAL_FORM_DATA: ContactFormData = {
   message: '',
 };
 
-const buildLeadSummary = (formData: ContactFormData, separator = ' ') =>
-  [
-    `Hi Websmith, I'm ${formData.name || 'interested'} from ${formData.city || 'N/A'}.`,
-    `Business: ${formData.businessName || 'N/A'}.`,
-    `Interested in: ${formData.serviceType}.`,
-    `Phone: ${formData.phone || 'N/A'}.`,
-    `Email: ${formData.email || 'N/A'}.`,
-    `Message: ${formData.message || 'I would like to build a website.'}`,
-  ].join(separator);
-
-const buildEmailUrl = (formData: ContactFormData) =>
-  `mailto:${CONTACT_EMAIL}?subject=Website%20enquiry&body=${encodeURIComponent(buildLeadSummary(formData, '\r\n'))}`;
-
-const buildWhatsAppUrl = (formData?: ContactFormData) => {
-  const baseUrl = `https://wa.me/${WHATSAPP_PHONE}`;
-  if (!formData) {
-    return baseUrl;
-  }
-
-  return `${baseUrl}?text=${encodeURIComponent(buildLeadSummary(formData))}`;
-};
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}`;
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
@@ -195,25 +175,12 @@ export default function App() {
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   // Contact Form State
-  const [formSubmitted, setFormSubmitted] = useState(false);
+  const thankYouDialog = useRef<HTMLDialogElement>(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
-  const [emailDraftOnly, setEmailDraftOnly] = useState(false);
   const [formError, setFormError] = useState('');
-  const [formSuccessMessage, setFormSuccessMessage] = useState('');
-  const [formDebugPreviewUrl, setFormDebugPreviewUrl] = useState('');
   const [formStep, setFormStep] = useState(1); // Multi-step contact form
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_DATA);
   const currentYear = new Date().getFullYear();
-
-  useEffect(() => {
-    if (formStep !== 2) return;
-    const controller = new AbortController();
-    fetch('/api/contact', { signal: controller.signal })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => setEmailDraftOnly(data?.delivery === 'email-draft'))
-      .catch(() => { /* A failed availability check should still allow a normal submission. */ });
-    return () => controller.abort();
-  }, [formStep]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -261,16 +228,6 @@ export default function App() {
     }));
   };
 
-  const handleContinueStep2 = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim()) {
-      setFormError('Please fill in your Name and Phone Number to continue.');
-      return;
-    }
-    setFormError('');
-    setFormStep(2);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formSubmitting) return;
@@ -290,12 +247,6 @@ export default function App() {
     }
 
     setFormError('');
-    if (emailDraftOnly) {
-      window.location.href = buildEmailUrl(formData);
-      return;
-    }
-    setFormSuccessMessage('');
-    setFormDebugPreviewUrl('');
     setFormSubmitting(true);
 
     try {
@@ -310,28 +261,18 @@ export default function App() {
       const payload = await response.json().catch(() => null);
 
       if (!response.ok || payload?.ok !== true) {
-        if (response.status === 503) setEmailDraftOnly(true);
         setFormError(response.status === 400 && payload?.error
           ? payload.error
-          : 'We couldn’t confirm delivery. Please try again or email us directly.');
+          : 'We couldn’t send your enquiry. Your details are still here. Please try again.');
         return;
       }
 
-      setFormSubmitted(true);
-      setFormSuccessMessage(
-        payload.message || `Your project brief has been sent to ${CONTACT_EMAIL}.`
-      );
-      setFormDebugPreviewUrl(payload.previewUrl || '');
+      thankYouDialog.current?.showModal();
     } catch {
-      setFormError('We couldn’t confirm delivery. Please try again or email us directly.');
+      setFormError('We couldn’t confirm delivery. Please check your connection and try again.');
     } finally {
       setFormSubmitting(false);
     }
-  };
-
-  // Helper to pre-populate and redirect to WhatsApp with custom message
-  const triggerWhatsAppRedirect = () => {
-    window.open(buildWhatsAppUrl(formData), '_blank', 'noopener,noreferrer');
   };
 
   // Testimonial swipe gesture handlers
@@ -503,7 +444,7 @@ export default function App() {
             </a>
             
             <a 
-              href={buildWhatsAppUrl()} 
+              href={WHATSAPP_URL}
               target="_blank" 
               rel="noopener noreferrer" 
               className="font-sans font-bold text-xs tracking-wider uppercase px-8 py-4 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200 w-full sm:w-auto flex items-center justify-center gap-2 text-center active:translate-y-0.5 shadow-sm btn-magnetic" 
@@ -998,7 +939,7 @@ export default function App() {
             </div>
 
             <a 
-              href={buildWhatsAppUrl()} 
+              href={WHATSAPP_URL}
               target="_blank" 
               rel="noopener noreferrer" 
               className="bg-white p-6 rounded-xl border border-nearblack/10 flex flex-col items-center justify-center hover:-translate-y-0.5 hover:border-copper/40 transition-all duration-200 no-underline text-nearblack reveal group"
@@ -1047,68 +988,35 @@ export default function App() {
               </div>
             </div>
 
-            {formSubmitted ? (
-              <div className="py-8 text-center" id="form-success-state" role="status">
-                <div className="w-16 h-16 bg-copper/10 text-copper rounded-full flex items-center justify-center mx-auto mb-5">
-                  <Check className="w-8 h-8" />
-                </div>
-                <h4 className="font-serif text-2xl font-bold text-nearblack mb-3">Project Specs Handed Off!</h4>
-                <p className="font-sans text-sm text-warmgray max-w-md mx-auto mb-8">
-                  Thanks <strong>{formData.name}</strong>. {formSuccessMessage}
-                </p>
-                {formDebugPreviewUrl && (
-                  <a
-                    href={formDebugPreviewUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center mb-6 font-sans text-xs font-semibold text-copper hover:underline"
-                  >
-                    Open test email preview
-                  </a>
-                )}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <button 
-                    onClick={triggerWhatsAppRedirect}
-                    className="w-full sm:w-auto font-sans font-bold text-xs tracking-wider uppercase px-7 py-4 flex items-center justify-center gap-2 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Instant WhatsApp Ping
-                  </button>
-                  <button 
-                    onClick={() => {
-                      setFormSubmitted(false);
-                      setFormSubmitting(false);
-                      setFormError('');
-                      setFormSuccessMessage('');
-                      setFormDebugPreviewUrl('');
-                      setFormStep(1);
-                      setFormData(INITIAL_FORM_DATA);
-                    }}
-                    className="w-full sm:w-auto font-sans text-xs font-semibold text-warmgray hover:text-nearblack transition-colors"
-                  >
-                    Submit Another Inquiry
-                  </button>
-                </div>
+            <dialog
+              ref={thankYouDialog}
+              id="form-success-state"
+              aria-labelledby="thank-you-title"
+              aria-describedby="thank-you-description"
+              onClose={() => {
+                setFormData(INITIAL_FORM_DATA);
+                setFormStep(1);
+              }}
+              className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white px-6 py-9 text-center text-nearblack shadow-2xl backdrop:bg-nearblack/60 backdrop:backdrop-blur-sm sm:p-10"
+            >
+              <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-copper/10 text-copper">
+                <Check className="size-8" aria-hidden="true" />
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                
-                {formError && (
-                  <div className="p-4 bg-rose-50 text-rose-800 rounded-xl flex items-start gap-2.5 text-xs font-medium" id="form-error-display" role="alert">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
-                    <div className="min-w-0">
-                      {formError}
-                      {formStep === 2 && (
-                        <a
-                          href={buildEmailUrl(formData)}
-                          className="mt-1 block break-all font-bold underline"
-                        >
-                          {CONTACT_EMAIL}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
+              <h2 id="thank-you-title" className="font-serif text-3xl font-bold">Thank you!</h2>
+              <p id="thank-you-description" className="mt-3 text-base leading-relaxed text-warmgray">
+                We’ve received your enquiry. Our representative will be in touch with you soon.
+              </p>
+              <button
+                type="button"
+                onClick={() => thankYouDialog.current?.close()}
+                className="mt-6 h-12 w-full cursor-pointer rounded-xl bg-copper font-bold text-sm text-white hover:bg-burgundy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+              >
+                Done
+              </button>
+            </dialog>
+
+            <form onSubmit={handleSubmit} aria-busy={formSubmitting}>
+              <fieldset disabled={formSubmitting} className="min-w-0 space-y-4">
 
                 {/* Step Indicator dots/segments */}
                 <div className="flex items-center justify-between mb-4 bg-parchment/30 p-3 rounded-xl border border-nearblack/5">
@@ -1157,9 +1065,7 @@ export default function App() {
 
                     <div className="pt-2">
                       <button 
-                        type="button" 
-                        onClick={handleContinueStep2}
-                        disabled={formSubmitting}
+                        type="submit"
                         className="w-full font-sans font-bold text-xs tracking-wider uppercase h-12 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm active:translate-y-0.5 cursor-pointer"
                       >
                         Continue to Next Step
@@ -1250,18 +1156,11 @@ export default function App() {
                     <div className="pt-2">
                       <button 
                         type="submit" 
-                        disabled={formSubmitting}
                         className="w-full font-sans font-bold text-xs tracking-wider uppercase h-12 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm active:translate-y-0.5 cursor-pointer"
                         id="form-submit-btn"
                       >
-                        {formSubmitting ? 'Sending...' : emailDraftOnly ? 'Open Email Draft' : 'Send My Details ->'}
+                        {formSubmitting ? 'Sending…' : 'Submit'}
                       </button>
-                      {emailDraftOnly && (
-                        <p role="status" className="mt-3 text-center text-xs leading-relaxed text-warmgray">
-                          Review your details in your email app and press Send to email{' '}
-                          <strong className="break-all">{CONTACT_EMAIL}</strong>.
-                        </p>
-                      )}
                       
                       {/* Urgency guarantee reassurance line */}
                       <p className="text-center font-sans text-[11px] text-warmgray/80 mt-3.5">
@@ -1272,7 +1171,6 @@ export default function App() {
                     <div className="text-center pt-2">
                       <button 
                         type="button" 
-                        disabled={formSubmitting}
                         onClick={() => { setFormError(''); setFormStep(1); }}
                         className="font-sans text-[11px] font-bold text-copper hover:underline uppercase tracking-wider cursor-pointer"
                       >
@@ -1281,14 +1179,20 @@ export default function App() {
                     </div>
                   </div>
                 )}
-              </form>
-            )}
+                {formError && (
+                  <div className="flex items-start gap-2.5 rounded-xl bg-rose-50 p-4 text-xs font-medium text-rose-800" id="form-error-display" role="alert">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
+                    {formError}
+                  </div>
+                )}
+              </fieldset>
+            </form>
           </div>
 
           {/* Centered WhatsApp CTA Button */}
           <div className="reveal text-center">
             <a 
-              href={buildWhatsAppUrl()} 
+              href={WHATSAPP_URL}
               target="_blank" 
               rel="noopener noreferrer" 
               className="inline-flex items-center justify-center gap-2.5 font-sans font-bold text-xs tracking-wider uppercase px-9 py-4.5 rounded-xl bg-copper text-parchment hover:bg-copper/90 transition-all duration-200 active:translate-y-0.5 shadow-xs"
@@ -1339,7 +1243,7 @@ export default function App() {
 
       {/* FLOATING WHATSAPP BUTTON (circular, brand green, fixed bottom-right) */}
       <a 
-        href={buildWhatsAppUrl()} 
+        href={WHATSAPP_URL}
         target="_blank" 
         rel="noopener noreferrer" 
         className="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 z-50 group"
