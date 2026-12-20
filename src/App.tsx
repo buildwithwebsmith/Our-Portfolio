@@ -48,16 +48,17 @@ const projects = [
     url: "https://riya-beauty-salon-two.vercel.app/"
   },
   {
-    name: "Dr. Mehta's Dental Clinic",
-    tag: "HEALTHCARE • PATIENT PORTAL",
-    desc: "Professional clinic site with services, doctor profile, patient testimonials, and WhatsApp appointment booking.",
-    image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80",
+    name: "Willowarc Family Dental Studio",
+    tag: "HEALTHCARE • DENTAL CLINIC",
+    desc: "A dental website concept where families can explore treatments, prepare for their first visit, and find clinic hours and directions.",
+    image: "/projects/willowarc.jpg",
+    url: "https://dr-mehta-dental-tau.vercel.app/"
   },
   {
     name: "Horizon Gym & Fitness",
     tag: "HEALTH & FITNESS • MEMBERSHIP",
     desc: "High-energy fitness site with membership plans, trainer profiles, class schedule, and trial booking form.",
-    image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects/horizon.jpg",
   }
 ];
 
@@ -531,17 +532,16 @@ export default function App() {
                     <span className="size-2 rounded-full bg-[#FF5F56]" />
                     <span className="size-2 rounded-full bg-[#FFBD2E]" />
                     <span className="size-2 rounded-full bg-[#27C93F]" />
-                    <span className="mx-auto truncate rounded bg-white/5 px-4 py-0.5 font-mono text-[10px] text-white/70">
-                      {project.url ? new URL(project.url).hostname : "Private Client"}
+                    <span className="mx-auto truncate rounded bg-white/5 px-1.5 min-[360px]:px-4 py-0.5 font-mono text-[10px] text-white/70">
+                      {project.url ? new URL(project.url).hostname : "Project preview"}
                     </span>
                   </div>
                   <div className="aspect-[72/43] overflow-hidden">
                     <img
                       src={project.image}
-                      alt={project.url ? `${project.name} homepage banner` : ""}
+                      alt={`${project.name} ${project.url ? "homepage" : "preview"} banner`}
                       loading="lazy"
-                      className={`w-full h-full object-cover ${project.url ? "" : "blur-md opacity-45"}`}
-                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </div>
@@ -564,8 +564,8 @@ export default function App() {
                       Visit Live Site <ArrowUpRight className="size-4" />
                     </a>
                   ) : (
-                    <span className="mt-auto text-xs font-bold uppercase tracking-widest text-[#E5A93B]">
-                      NDA • Private Client
+                    <span className="mt-auto text-[10px] min-[360px]:text-xs font-bold uppercase tracking-widest text-[#E5A93B]">
+                      Coming Soon • Work in Progress
                     </span>
                   )}
                 </div>
